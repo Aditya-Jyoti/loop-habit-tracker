@@ -23,6 +23,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
+import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import androidx.core.content.ContextCompat
 import org.isoron.uhabits.R
@@ -39,7 +40,7 @@ import org.isoron.uhabits.inject.ActivityScope
 class AndroidThemeSwitcher
 constructor(
     @ActivityContext val context: Context,
-    preferences: Preferences
+    private val preferences: Preferences
 ) : ThemeSwitcher(preferences) {
 
     override var currentTheme: Theme = LightTheme()
@@ -51,6 +52,18 @@ constructor(
             THEME_DARK
         } else {
             THEME_LIGHT
+        }
+    }
+
+    override fun apply() {
+        super.apply()
+        if (preferences.isDynamicColorEnabled && SDK_INT >= Build.VERSION_CODES.S) {
+            val overlay = if (isNightMode) {
+                R.style.ThemeOverlay_Loop_DynamicDark
+            } else {
+                R.style.ThemeOverlay_Loop_DynamicLight
+            }
+            context.theme.applyStyle(overlay, true)
         }
     }
 

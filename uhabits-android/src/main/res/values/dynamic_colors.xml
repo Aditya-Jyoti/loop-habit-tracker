@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Empty placeholders so the resource IDs exist on all API levels.
+         Real definitions live in values-v31/dynamic_colors.xml. -->
+    <style name="ThemeOverlay.Loop.DynamicLight" parent="" />
+    <style name="ThemeOverlay.Loop.DynamicDark" parent="" />
+</resources>
