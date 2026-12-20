@@ -18,6 +18,7 @@
  */
 package org.isoron.uhabits.widgets
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -25,6 +26,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
@@ -39,6 +41,7 @@ import org.isoron.uhabits.R
 import org.isoron.uhabits.core.ui.ThemeSwitcher
 import org.isoron.uhabits.intents.IntentFactory
 import org.isoron.uhabits.intents.PendingIntentFactory
+import org.isoron.uhabits.utils.LoopDynamicColors
 import java.util.Locale
 
 /**
@@ -68,16 +71,38 @@ internal fun weekGridHeaderLetter(date: LocalDate, locale: Locale): String {
 internal object WeekGridColors {
     private fun isDark(context: Context): Boolean {
         val app = context.applicationContext as HabitsApplication
-        return app.component.preferences.theme == ThemeSwitcher.THEME_DARK
+        val theme = app.component.preferences.theme
+        val nightMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return theme == ThemeSwitcher.THEME_DARK ||
+            (theme == ThemeSwitcher.THEME_AUTOMATIC && nightMode == Configuration.UI_MODE_NIGHT_YES)
     }
 
-    fun background(context: Context): Int =
-        if (isDark(context)) Color.parseColor("#000000") else Color.parseColor("#FFFFFF")
+    private fun isDynamic(context: Context): Boolean {
+        val app = context.applicationContext as HabitsApplication
+        return LoopDynamicColors.isActive(context, app.component.preferences)
+    }
 
-    fun text(context: Context): Int =
-        if (isDark(context)) Color.parseColor("#FFFFFF") else Color.parseColor("#222222")
+    @SuppressLint("NewApi")
+    fun background(context: Context): Int = when {
+        isDynamic(context) -> LoopDynamicColors.background(context, isDark(context))
+        isDark(context) -> Color.parseColor("#000000")
+        else -> Color.parseColor("#FFFFFF")
+    }
 
-    fun accent(context: Context): Int = Color.parseColor("#2196F3")
+    @SuppressLint("NewApi")
+    fun text(context: Context): Int = when {
+        isDynamic(context) -> LoopDynamicColors.text(context, isDark(context))
+        isDark(context) -> Color.parseColor("#FFFFFF")
+        else -> Color.parseColor("#222222")
+    }
+
+    @SuppressLint("NewApi")
+    fun accent(context: Context): Int =
+        if (isDynamic(context)) {
+            LoopDynamicColors.accent(context, isDark(context))
+        } else {
+            Color.parseColor("#2196F3")
+        }
 }
 
 internal fun withAlpha(color: Int, alpha: Int): Int =
@@ -165,7 +190,12 @@ class WeekGridWidgetProvider : AppWidgetProvider() {
             views.setEmptyView(R.id.week_grid_list, R.id.week_grid_empty)
 
             val factory = PendingIntentFactory(context, IntentFactory())
-            val template: PendingIntent = factory.toggleCheckmarkTemplate()
+            val useActivity = app.component.habitList.any { !it.isArchived && it.isNumerical }
+            val template: PendingIntent = if (useActivity) {
+                factory.weekGridClickTemplate()
+            } else {
+                factory.toggleCheckmarkTemplate()
+            }
             views.setPendingIntentTemplate(R.id.week_grid_list, template)
             return views
         }

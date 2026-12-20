@@ -34,6 +34,7 @@ import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.ui.views.WidgetTheme
 import org.isoron.uhabits.intents.IntentFactory
 import org.isoron.uhabits.intents.PendingIntentFactory
+import org.isoron.uhabits.widgets.activities.WeekGridClickActivity
 
 class WeekGridWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory {
@@ -56,6 +57,7 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
     private var rows: List<WeekGridRow> = emptyList()
     private var dates: List<LocalDate> = emptyList()
     private var today: LocalDate = getToday()
+    private var useActivity: Boolean = false
 
     override fun onCreate() {}
 
@@ -67,6 +69,7 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         val habitList = app.component.habitList
         today = getToday()
         dates = weekGridDates(today)
+        useActivity = habitList.any { !it.isArchived && it.isNumerical }
         val theme = WidgetTheme()
         rows = habitList.filter { !it.isArchived }.map { habit ->
             val states = dates.map { date ->
@@ -136,10 +139,30 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
             views.setInt(R.id.row_check, "setColorFilter", textColor)
         }
 
-        // The ListView has a single template (toggle checkmark broadcast). The number picker
-        // is an activity, so numerical habits get no click fill-ins.
-        if (!row.isNumerical) {
-            val factory = PendingIntentFactory(context, IntentFactory())
+        val factory = PendingIntentFactory(context, IntentFactory())
+        if (useActivity) {
+            // The ListView has a single template (the click trampoline activity), which
+            // dispatches on the action supplied by each fill-in.
+            val cellAction = if (row.isNumerical) {
+                WeekGridClickActivity.ACTION_NUMBER
+            } else {
+                WeekGridClickActivity.ACTION_TOGGLE
+            }
+            for (i in 0..3) {
+                views.setOnClickFillInIntent(
+                    dayIds[i],
+                    factory.weekGridClickFillIn(cellAction, row.habit, dates[i])
+                )
+            }
+            views.setOnClickFillInIntent(
+                R.id.row_check,
+                factory.weekGridClickFillIn(cellAction, row.habit, today)
+            )
+            views.setOnClickFillInIntent(
+                R.id.row_name,
+                factory.weekGridClickFillIn(WeekGridClickActivity.ACTION_SHOW, row.habit, today)
+            )
+        } else {
             for (i in 0..3) {
                 views.setOnClickFillInIntent(
                     dayIds[i],

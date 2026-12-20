@@ -38,6 +38,7 @@ import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.inject.AppContext
 import org.isoron.uhabits.receivers.ReminderReceiver
 import org.isoron.uhabits.receivers.WidgetReceiver
+import org.isoron.uhabits.widgets.activities.WeekGridClickActivity
 
 @Inject
 @AppScope
@@ -202,6 +203,20 @@ class PendingIntentFactory(
             },
             getIntentTemplateFlags()
         )
+
+    fun weekGridClickTemplate(): PendingIntent =
+        getActivity(
+            context,
+            4,
+            Intent(context, WeekGridClickActivity::class.java),
+            getIntentTemplateFlags()
+        )
+
+    fun weekGridClickFillIn(action: String, habit: Habit, date: LocalDate) = Intent().apply {
+        this.action = action
+        data = toggleCheckmarkFillIn(habit, date).data
+        putExtra("timestamp", date.unixTime)
+    }
 
     fun toggleCheckmarkFillIn(habit: Habit, date: LocalDate) = Intent().apply {
         data = Uri.parse(habit.uriString)

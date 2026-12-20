@@ -190,7 +190,10 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         sharedPreferences: SharedPreferences,
         key: String?
     ) {
-        if (key == "pref_widget_opacity" && widgetUpdater != null) {
+        val updatesWidgets = key == "pref_widget_opacity" ||
+            key == "pref_dynamic_color" ||
+            key == "pref_theme"
+        if (updatesWidgets && widgetUpdater != null) {
             Log.d("SettingsFragment", "updating widgets")
             widgetUpdater!!.updateWidgets()
         }
