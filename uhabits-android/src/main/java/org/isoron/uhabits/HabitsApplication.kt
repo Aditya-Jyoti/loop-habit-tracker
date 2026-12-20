@@ -27,6 +27,7 @@ import org.isoron.platform.time.setToday
 import org.isoron.uhabits.core.database.UnsupportedDatabaseVersionException
 import org.isoron.uhabits.core.reminders.ReminderScheduler
 import org.isoron.uhabits.core.ui.NotificationTray
+import org.isoron.uhabits.database.AutoBackupWorker
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.inject.create
 import org.isoron.uhabits.utils.DatabaseUtils
@@ -91,6 +92,8 @@ class HabitsApplication : Application() {
             reminderScheduler.scheduleAll()
             widgetUpdater.updateWidgets()
         }
+
+        AutoBackupWorker.schedule(this)
     }
 
     override fun onTerminate() {

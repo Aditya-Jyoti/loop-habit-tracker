@@ -24,7 +24,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.documentfile.provider.DocumentFile
 import androidx.preference.PreferenceManager
-import org.isoron.platform.time.DateUtils
 import org.isoron.uhabits.AndroidDirFinder
 import org.isoron.uhabits.utils.DatabaseUtils
 import java.io.File
@@ -34,6 +33,37 @@ class AutoBackup(private val context: Context) {
     private val backupPattern = Regex("^Loop Habits Backup .+\\.db$")
 
     fun run(keep: Int = 5) {
+        synchronized(lock) {
+            runLocked(keep)
+        }
+    }
+
+    private fun intervalMillis(): Long {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val minutes = prefs.getString("autoBackupInterval", "1440")?.toLongOrNull() ?: 1440L
+        return minutes * 60_000L
+    }
+
+    private fun databaseLastModified(): Long {
+        val db = DatabaseUtils.getDatabaseFile(context)
+        val candidates = listOf(
+            db,
+            File(db.absolutePath + "-wal"),
+            File(db.absolutePath + "-journal")
+        )
+        return candidates.filter { it.exists() }.maxOfOrNull { it.lastModified() } ?: 0L
+    }
+
+    private fun shouldBackup(newestTimestamp: Long, intervalMillis: Long, hasBackup: Boolean): Boolean {
+        if (!hasBackup) return true
+        val now = System.currentTimeMillis()
+        return now - newestTimestamp >= intervalMillis - 60_000L &&
+            databaseLastModified() > newestTimestamp
+    }
+
+    private fun runLocked(keep: Int) {
+        val interval = intervalMillis()
+        if (interval == 0L) return
         Log.i("AutoBackup", "Starting automatic backups...")
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val uriString = prefs.getString("publicBackupFolder", null)
@@ -45,39 +75,37 @@ class AutoBackup(private val context: Context) {
                 DocumentFile.fromFile(File(uri.path!!))
             }
             if (dir != null) {
-                runInPublicDir(dir, keep)
+                runInPublicDir(dir, keep, interval)
                 return
             }
         }
 
         val basedir = AndroidDirFinder(context).getFilesDir("Backups") ?: return
-        runInPrivateDir(basedir, keep)
+        runInPrivateDir(basedir, keep, interval)
     }
 
-    private fun runInPrivateDir(dir: File, keep: Int) {
+    private fun runInPrivateDir(dir: File, keep: Int, interval: Long) {
         val files = dir.listFiles()?.toMutableList() ?: mutableListOf()
         files.sortBy { it.lastModified() }
         val newestTimestamp = files.lastOrNull()?.lastModified() ?: 0L
         removeOldestPrivate(files, keep)
-        val now = System.currentTimeMillis()
-        if (now - newestTimestamp > DateUtils.DAY_LENGTH) {
+        if (shouldBackup(newestTimestamp, interval, files.isNotEmpty())) {
             DatabaseUtils.saveDatabaseCopy(context, dir)
         } else {
-            Log.i("AutoBackup", "Fresh backup found (timestamp=$newestTimestamp)")
+            Log.i("AutoBackup", "No backup needed (newest timestamp=$newestTimestamp)")
         }
     }
 
-    private fun runInPublicDir(dir: DocumentFile, keep: Int) {
+    private fun runInPublicDir(dir: DocumentFile, keep: Int, interval: Long) {
         val files = dir.listFiles()
             .filter { it.isFile && it.name?.matches(backupPattern) == true }
             .sortedBy { it.lastModified() }
         val newestTimestamp = files.lastOrNull()?.lastModified() ?: 0L
         removeOldestPublic(files, keep)
-        val now = System.currentTimeMillis()
-        if (now - newestTimestamp > DateUtils.DAY_LENGTH) {
+        if (shouldBackup(newestTimestamp, interval, files.isNotEmpty())) {
             DatabaseUtils.saveDatabaseCopy(context, dir)
         } else {
-            Log.i("AutoBackup", "Fresh backup found (timestamp=$newestTimestamp)")
+            Log.i("AutoBackup", "No backup needed (newest timestamp=$newestTimestamp)")
         }
     }
 
@@ -95,5 +123,9 @@ class AutoBackup(private val context: Context) {
             Log.i("AutoBackup", "Removing ${file.uri}")
             file.delete()
         }
+    }
+
+    companion object {
+        private val lock = Any()
     }
 }

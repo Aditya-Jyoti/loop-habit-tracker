@@ -94,4 +94,22 @@
         <item>51</item>
         <item>0</item>
     </string-array>
+
+    <string-array name="auto_backup_interval_names">
+        <item>@string/auto_backup_off</item>
+        <item>@string/auto_backup_every_15_minutes</item>
+        <item>@string/auto_backup_every_30_minutes</item>
+        <item>@string/auto_backup_every_hour</item>
+        <item>@string/auto_backup_every_6_hours</item>
+        <item>@string/auto_backup_daily</item>
+    </string-array>
+
+    <string-array name="auto_backup_interval_values" translatable="false">
+        <item>0</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>360</item>
+        <item>1440</item>
+    </string-array>
 </resources>

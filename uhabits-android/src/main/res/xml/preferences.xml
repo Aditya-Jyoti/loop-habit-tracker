@@ -142,6 +142,15 @@
                 android:summary="@string/no_public_backup_folder_selected"
                 app:iconSpaceReserved="false" />
 
+        <ListPreference
+                android:key="autoBackupInterval"
+                android:title="@string/auto_backup_frequency"
+                android:summary="%s"
+                android:entries="@array/auto_backup_interval_names"
+                android:entryValues="@array/auto_backup_interval_values"
+                android:defaultValue="1440"
+                app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
