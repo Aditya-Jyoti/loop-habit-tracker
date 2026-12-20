@@ -92,8 +92,8 @@ internal object WeekGridColors {
     @SuppressLint("NewApi")
     fun text(context: Context): Int = when {
         isDynamic(context) -> LoopDynamicColors.text(context, isDark(context))
-        isDark(context) -> Color.parseColor("#FFFFFF")
-        else -> Color.parseColor("#222222")
+        isDark(context) -> Color.parseColor("#DEDEDE")
+        else -> Color.parseColor("#303030")
     }
 
     @SuppressLint("NewApi")
@@ -177,7 +177,7 @@ class WeekGridWidgetProvider : AppWidgetProvider() {
                     views.setTextColor(headerIds[i], accent)
                 } else {
                     views.setTextViewText(headerIds[i], letter)
-                    views.setTextColor(headerIds[i], textColor)
+                    views.setTextColor(headerIds[i], withAlpha(textColor, 153))
                 }
             }
             views.setTextColor(R.id.week_grid_empty, textColor)

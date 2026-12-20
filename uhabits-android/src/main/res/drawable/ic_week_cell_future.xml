@@ -18,8 +18,8 @@
   ~ with this program. If not, see <http://www.gnu.org/licenses/>.
   -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-        android:width="16dp"
-        android:height="16dp"
+        android:width="3dp"
+        android:height="3dp"
         android:viewportWidth="16"
         android:viewportHeight="16">
     <path android:fillColor="#FFFFFF" android:pathData="M8,8m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />

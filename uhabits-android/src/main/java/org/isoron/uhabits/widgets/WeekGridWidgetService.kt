@@ -108,7 +108,7 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         val textColor = WeekGridColors.text(context)
         val views = RemoteViews(context.packageName, R.layout.widget_week_grid_row)
         views.setTextViewText(R.id.row_name, row.name)
-        views.setTextColor(R.id.row_name, textColor)
+        views.setTextColor(R.id.row_name, row.color)
 
         val dayIds = intArrayOf(
             R.id.row_day_0,
@@ -121,10 +121,10 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         )
         for (i in 0..6) {
             val (res, color) = when (row.states[i]) {
-                WeekGridCellState.FUTURE -> R.drawable.ic_week_cell_future to withAlpha(textColor, 102)
-                WeekGridCellState.DONE -> R.drawable.ic_week_cell_done to row.color
-                WeekGridCellState.SKIPPED -> R.drawable.ic_week_cell_skipped to row.color
-                WeekGridCellState.MISSED -> R.drawable.ic_week_cell_missed to withAlpha(textColor, 128)
+                WeekGridCellState.FUTURE -> R.drawable.ic_week_cell_future to withAlpha(textColor, 60)
+                WeekGridCellState.DONE -> R.drawable.ic_week_cell_done to withAlpha(row.color, 255)
+                WeekGridCellState.SKIPPED -> R.drawable.ic_week_cell_skipped to withAlpha(row.color, 255)
+                WeekGridCellState.MISSED -> R.drawable.ic_week_cell_missed to withAlpha(row.color, 90)
             }
             views.setImageViewResource(dayIds[i], res)
             views.setInt(dayIds[i], "setColorFilter", color)
@@ -133,10 +133,10 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         val doneToday = row.states[3] == WeekGridCellState.DONE
         if (doneToday) {
             views.setImageViewResource(R.id.row_check, R.drawable.ic_week_check_on)
-            views.setInt(R.id.row_check, "setColorFilter", row.color)
+            views.setInt(R.id.row_check, "setColorFilter", withAlpha(row.color, 255))
         } else {
             views.setImageViewResource(R.id.row_check, R.drawable.ic_week_check_off)
-            views.setInt(R.id.row_check, "setColorFilter", textColor)
+            views.setInt(R.id.row_check, "setColorFilter", withAlpha(row.color, 140))
         }
 
         val factory = PendingIntentFactory(context, IntentFactory())
