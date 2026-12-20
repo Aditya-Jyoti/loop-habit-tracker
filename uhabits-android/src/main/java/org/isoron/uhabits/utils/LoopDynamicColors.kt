@@ -43,6 +43,6 @@ object LoopDynamicColors {
     @RequiresApi(Build.VERSION_CODES.S)
     fun text(context: Context, dark: Boolean): Int =
         context.getColor(
-            if (dark) android.R.color.system_neutral1_100 else android.R.color.system_neutral1_900
+            if (dark) android.R.color.system_accent1_100 else android.R.color.system_accent1_900
         )
 }

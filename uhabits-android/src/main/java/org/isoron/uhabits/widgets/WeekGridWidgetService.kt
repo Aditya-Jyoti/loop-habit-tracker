@@ -108,7 +108,7 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         val textColor = WeekGridColors.text(context)
         val views = RemoteViews(context.packageName, R.layout.widget_week_grid_row)
         views.setTextViewText(R.id.row_name, row.name)
-        views.setTextColor(R.id.row_name, row.color)
+        views.setTextColor(R.id.row_name, textColor)
 
         val dayIds = intArrayOf(
             R.id.row_day_0,
