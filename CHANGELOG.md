@@ -5,6 +5,7 @@
 ### Added
 
 - Add configurable automatic backup frequency (down to every 15 minutes)
+- Add week overview widget showing all habits
 - Allow user to organize habits into categories (@iSoron)
 - Add habit search that filters by name, question and notes (@I-Dont-Remember, #2338)
 - Add archive and unarchive actions on the habit statistics page (@KyleSCraig, #2194)
