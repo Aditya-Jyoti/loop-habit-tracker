@@ -20,7 +20,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/row_root"
               android:layout_width="match_parent"
-              android:layout_height="26dp"
+              android:layout_height="22dp"
               android:gravity="center_vertical"
               android:orientation="horizontal">
 
@@ -31,7 +31,7 @@
         android:layout_weight="3"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textSize="13sp" />
+        android:textSize="12sp" />
 
     <ImageView
         android:id="@+id/row_day_0"

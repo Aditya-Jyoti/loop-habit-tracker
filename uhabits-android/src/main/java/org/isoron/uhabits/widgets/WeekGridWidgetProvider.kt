@@ -84,8 +84,8 @@ internal object WeekGridColors {
 
     @SuppressLint("NewApi")
     fun background(context: Context): Int = when {
-        isDynamic(context) -> LoopDynamicColors.background(context, isDark(context))
         isDark(context) -> Color.parseColor("#000000")
+        isDynamic(context) -> LoopDynamicColors.background(context, false)
         else -> Color.parseColor("#FFFFFF")
     }
 

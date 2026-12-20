@@ -24,14 +24,12 @@ import android.os.Looper
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import android.widget.RemoteViewsService.RemoteViewsFactory
-import org.isoron.platform.gui.toInt
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
 import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
-import org.isoron.uhabits.core.ui.views.WidgetTheme
 import org.isoron.uhabits.intents.IntentFactory
 import org.isoron.uhabits.intents.PendingIntentFactory
 import org.isoron.uhabits.widgets.activities.WeekGridClickActivity
@@ -48,7 +46,6 @@ internal class WeekGridRow(
     val habit: Habit,
     val id: Long,
     val name: String,
-    val color: Int,
     val isNumerical: Boolean,
     val states: List<WeekGridCellState>
 )
@@ -70,7 +67,6 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         today = getToday()
         dates = weekGridDates(today)
         useActivity = habitList.any { !it.isArchived && it.isNumerical }
-        val theme = WidgetTheme()
         rows = habitList.filter { !it.isArchived }.map { habit ->
             val states = dates.map { date ->
                 if (date > today) {
@@ -93,7 +89,6 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
                 habit = habit,
                 id = habit.id ?: -1L,
                 name = habit.name,
-                color = theme.color(habit.color).toInt(),
                 isNumerical = habit.isNumerical,
                 states = states
             )
@@ -122,9 +117,9 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         for (i in 0..6) {
             val (res, color) = when (row.states[i]) {
                 WeekGridCellState.FUTURE -> R.drawable.ic_week_cell_future to withAlpha(textColor, 60)
-                WeekGridCellState.DONE -> R.drawable.ic_week_cell_done to withAlpha(row.color, 255)
-                WeekGridCellState.SKIPPED -> R.drawable.ic_week_cell_skipped to withAlpha(row.color, 255)
-                WeekGridCellState.MISSED -> R.drawable.ic_week_cell_missed to withAlpha(row.color, 90)
+                WeekGridCellState.DONE -> R.drawable.ic_week_cell_done to withAlpha(textColor, 255)
+                WeekGridCellState.SKIPPED -> R.drawable.ic_week_cell_skipped to withAlpha(textColor, 255)
+                WeekGridCellState.MISSED -> R.drawable.ic_week_cell_missed to withAlpha(textColor, 90)
             }
             views.setImageViewResource(dayIds[i], res)
             views.setInt(dayIds[i], "setColorFilter", color)
@@ -133,10 +128,10 @@ internal class WeekGridRemoteViewsFactory(private val context: Context) : Remote
         val doneToday = row.states[3] == WeekGridCellState.DONE
         if (doneToday) {
             views.setImageViewResource(R.id.row_check, R.drawable.ic_week_check_on)
-            views.setInt(R.id.row_check, "setColorFilter", withAlpha(row.color, 255))
+            views.setInt(R.id.row_check, "setColorFilter", withAlpha(textColor, 255))
         } else {
             views.setImageViewResource(R.id.row_check, R.drawable.ic_week_check_off)
-            views.setInt(R.id.row_check, "setColorFilter", withAlpha(row.color, 140))
+            views.setInt(R.id.row_check, "setColorFilter", withAlpha(textColor, 140))
         }
 
         val factory = PendingIntentFactory(context, IntentFactory())
